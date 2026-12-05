@@ -13,6 +13,7 @@ import 'ui/catalog.dart';
 import 'ui/library.dart';
 import 'ui/player.dart';
 import 'ui/shared.dart';
+import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -121,24 +122,11 @@ class SoundifyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xffb498f3),
-      brightness: Brightness.dark,
-    );
     return MaterialApp.router(
       title: 'Soundify',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: colors,
-        scaffoldBackgroundColor: const Color(0xff141218),
-        useMaterial3: true,
-        inputDecorationTheme: const InputDecorationTheme(
-          filled: true,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(16)),
-          ),
-        ),
-      ),
+      theme: lightTheme,
+      darkTheme: darkTheme,
       locale: const Locale('fa'),
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
