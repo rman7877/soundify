@@ -39,6 +39,8 @@ class ApiClient {
   Tokens? _tokens;
   Object _session = Object();
   bool biometricEnabled = false;
+  // Email of the saved account, so biometric can stay on for the same user.
+  String? _email;
   bool _locked = false;
   Future<void>? _refreshing;
   void Function()? onExpired;
@@ -48,6 +50,7 @@ class ApiClient {
     if (value == null) return false;
     final data = jsonDecode(value) as Json;
     biometricEnabled = data['biometric'] == true;
+    _email = data['email'] as String?;
     _locked = biometricEnabled;
     _tokens = Tokens.fromJson(data);
     return true;
@@ -63,18 +66,28 @@ class ApiClient {
         biometricEnabled = enabled;
       });
 
-  Future<void> saveTokens(Tokens tokens) => _storageLock.synchronized(() async {
-    await _writeTokens(tokens, false);
-    _session = Object();
-    _refreshing = null;
-    _tokens = tokens;
-    _locked = false;
-    biometricEnabled = false;
-  });
+  Future<void> saveTokens(Tokens tokens, {String? email}) =>
+      _storageLock.synchronized(() async {
+        // Signing in again with the password keeps biometric on only if it
+        // is the same account that turned it on.
+        final keepBiometric =
+            biometricEnabled && email != null && email == _email;
+        _email = email;
+        await _writeTokens(tokens, keepBiometric);
+        _session = Object();
+        _refreshing = null;
+        _tokens = tokens;
+        _locked = false;
+        biometricEnabled = keepBiometric;
+      });
 
   Future<void> _writeTokens(Tokens tokens, bool biometric) => _storage.write(
     key: _sessionKey,
-    value: jsonEncode({...tokens.toJson(), 'biometric': biometric}),
+    value: jsonEncode({
+      ...tokens.toJson(),
+      'biometric': biometric,
+      'email': ?_email,
+    }),
   );
 
   void _authorize(RequestOptions request, RequestInterceptorHandler handler) {
@@ -185,6 +198,7 @@ class ApiClient {
     _refreshing = null;
     _locked = false;
     biometricEnabled = false;
+    _email = null;
   }
 
   void close() {

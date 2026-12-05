@@ -77,10 +77,10 @@ class Session extends Notifier<SessionState> {
     state = (phase: SessionPhase.guest, biometric: state.biometric);
   }
 
-  Future<void> signIn(Tokens tokens) async {
-    await _api.saveTokens(tokens);
+  Future<void> signIn(Tokens tokens, {String? email}) async {
+    await _api.saveTokens(tokens, email: email);
     if (ref.mounted) {
-      state = (phase: SessionPhase.signedIn, biometric: false);
+      state = (phase: SessionPhase.signedIn, biometric: _api.biometricEnabled);
     }
   }
 

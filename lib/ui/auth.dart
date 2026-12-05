@@ -390,7 +390,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       _perform(() async {
         if (_login) {
           try {
-            await session.signIn(await repository.login(email, password));
+            await session.signIn(
+              await repository.login(email, password),
+              email: email,
+            );
           } catch (error) {
             if (apiErrorCode(error) != 'account_not_verified') rethrow;
             if (mounted) {
@@ -420,12 +423,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         } else {
           final tokens = await repository.verifyEmail(email, _normalizedCode());
           if (tokens != null) {
-            await session.signIn(tokens);
+            await session.signIn(tokens, email: email);
           } else if (widget.challenge?.password
               case final String previousPassword) {
             try {
               await session.signIn(
                 await repository.login(email, previousPassword),
+                email: email,
               );
             } catch (_) {
               if (mounted) _verified();
