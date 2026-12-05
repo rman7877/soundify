@@ -75,7 +75,9 @@ final _routerProvider = Provider((ref) {
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomePage()),
       GoRoute(
         path: '/login',
-        builder: (_, _) => const AuthPage(),
+        // extra keeps the email filled after OTP or password reset
+        builder: (_, route) =>
+            AuthPage(challenge: route.extra as AuthChallenge?),
         routes: [
           GoRoute(
             path: 'register',

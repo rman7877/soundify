@@ -415,7 +415,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           await repository.resetPassword(email, _normalizedCode(), password);
           if (mounted) {
             showMessage(context, 'رمز عبور تغییر کرد. با رمز جدید وارد شوید.');
-            context.go('/login');
+            context.go('/login', extra: AuthChallenge(email, resendAfter: 0));
           }
         } else {
           final tokens = await repository.verifyEmail(email, _normalizedCode());
@@ -440,7 +440,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
   void _verified() {
     showMessage(context, 'ایمیل تأیید شد. برای ورود رمز عبور را وارد کنید.');
-    context.go('/login');
+    context.go(
+      '/login',
+      extra: AuthChallenge(_email.text.trim(), resendAfter: 0),
+    );
   }
 
   String _normalizedCode() => _code.text.replaceAllMapped(
