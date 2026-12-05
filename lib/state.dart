@@ -124,6 +124,17 @@ final featuredProvider = FutureProvider(
   (ref) => ref.watch(repositoryProvider).tracks(featured: true),
 );
 
+// Category chips: artists from the first page of all tracks
+// (the server has no genre field, so artist is used as the category).
+final artistsProvider = FutureProvider((ref) async {
+  final page = await ref.watch(repositoryProvider).tracks();
+  return page.tracks
+      .map((track) => track.artist)
+      .where((artist) => artist.isNotEmpty)
+      .toSet()
+      .toList();
+});
+
 final profileProvider = FutureProvider.autoDispose((ref) async {
   if (!ref.watch(signedInProvider)) return null;
   return ref.watch(repositoryProvider).profile();

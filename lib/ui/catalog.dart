@@ -23,12 +23,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final featured = ref.watch(featuredProvider);
-    final artists =
-        featured.asData?.value.tracks
-            .map((track) => track.artist)
-            .where((artist) => artist.isNotEmpty)
-            .toSet() ??
-        <String>{};
+    final artists = ref.watch(artistsProvider).asData?.value ?? <String>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
