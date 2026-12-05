@@ -158,11 +158,47 @@ class _AppShellState extends ConsumerState<AppShell> {
     _audioErrors = ref.read(playbackProvider).player.errorStream.listen((_) {
       if (mounted) showMessage(context, 'پخش آهنگ ممکن نشد. دوباره تلاش کنید.');
     });
+    // listen (not read) so the auto-dispose check stays alive until it ends
+    _device = ref.listenManual(deviceProvider, (_, next) {
+      final rooted = next.asData?.value.rooted;
+      if (rooted == true) unawaited(_warnIfRooted());
+    }, fireImmediately: true);
+  }
+
+  late final ProviderSubscription<
+    AsyncValue<({bool? rooted, bool? realDevice})>
+  >
+  _device;
+
+  // Warn once per app run if the phone is rooted (details are in profile).
+  static bool _rootWarningShown = false;
+
+  Future<void> _warnIfRooted() async {
+    if (_rootWarningShown || !mounted) return;
+    _rootWarningShown = true;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.gpp_maybe_outlined),
+        title: const Text('دستگاه روت شده است'),
+        content: const Text(
+          'روی این دستگاه دسترسی روت فعال است و اطلاعات ورود شما ممکن است '
+          'در امان نباشد. با احتیاط از برنامه استفاده کنید.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('متوجه شدم'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void dispose() {
     unawaited(_audioErrors.cancel());
+    _device.close();
     super.dispose();
   }
 
