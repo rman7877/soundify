@@ -21,6 +21,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final featured = ref.watch(featuredProvider);
     final artists =
         featured.asData?.value.tracks
@@ -31,7 +32,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading('Soundify', action: Logo(size: 38)),
+        const _CatalogHeader(
+          title: 'Soundify',
+          subtitle: 'پخش موسیقی',
+          colors: [Color(0xff37309f), Color(0xff5140cc)],
+          badge: Logo(size: 36),
+        ),
         Expanded(
           child: TrackFeed(
             key: ValueKey(_artist),
@@ -47,42 +53,20 @@ class _HomePageState extends ConsumerState<HomePage> {
                     if (page.tracks.isEmpty) {
                       return const StatusPane('هنوز آهنگ منتخبی وجود ندارد.');
                     }
+                    final textScaler = MediaQuery.textScalerOf(context);
                     return SizedBox(
-                      height: 186,
+                      height: 164 + textScaler.scale(22) + textScaler.scale(18),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: page.tracks.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
                         itemBuilder: (context, index) {
                           final track = page.tracks[index];
-                          return SizedBox(
-                            width: 123,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () =>
-                                  playTrack(context, ref, page.tracks, track),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Cover(track.cover, size: 123),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    track.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    track.artist,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
+                          return _FeaturedCard(
+                            track: track,
+                            onTap: () =>
+                                playTrack(context, ref, page.tracks, track),
                           );
                         },
                       ),
@@ -94,28 +78,31 @@ class _HomePageState extends ConsumerState<HomePage> {
                   _artist == null ? 'همهٔ آهنگ‌ها' : 'آهنگ‌های $_artist',
                 ),
                 if (artists.isNotEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        ChoiceChip(
-                          label: const Text('همهٔ خواننده‌ها'),
-                          selected: _artist == null,
-                          onSelected: (_) => setState(() => _artist = null),
-                        ),
-                        for (final artist in artists)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 8),
-                            child: ChoiceChip(
-                              label: Text(artist),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          for (final artist in [null, ...artists])
+                            ChoiceChip(
+                              label: Text(artist ?? 'همهٔ خواننده‌ها'),
+                              labelPadding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
                               selected: _artist == artist,
+                              backgroundColor:
+                                  theme.colorScheme.surfaceContainerLow,
+                              selectedColor:
+                                  theme.colorScheme.secondaryContainer,
                               onSelected: (selected) => setState(
                                 () => _artist = selected ? artist : null,
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -127,9 +114,152 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Widget _sectionTitle(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+    padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
     child: Text(text, style: Theme.of(context).textTheme.titleLarge),
   );
+}
+
+class _CatalogHeader extends StatelessWidget {
+  const _CatalogHeader({
+    required this.title,
+    required this.subtitle,
+    required this.colors,
+    this.badge,
+    this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<Color> colors;
+  final Widget? badge;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: text.headlineMedium?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: text.bodyMedium?.copyWith(
+                          color: const Color(0xffeef3fb),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (badge != null)
+                  Container(
+                    width: 54,
+                    height: 54,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0x29ffffff),
+                      borderRadius: BorderRadius.circular(17),
+                    ),
+                    child: badge,
+                  ),
+              ],
+            ),
+            if (child != null) ...[const SizedBox(height: 14), child!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeaturedCard extends StatelessWidget {
+  const _FeaturedCard({required this.track, required this.onTap});
+
+  final Track track;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: 152,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Stack(
+                  children: [
+                    Cover(track.cover, size: 132),
+                    PositionedDirectional(
+                      end: 8,
+                      bottom: 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Icon(
+                            Icons.play_arrow_rounded,
+                            size: 20,
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  track.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+                Text(
+                  track.artist,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class SearchPage extends StatefulWidget {
@@ -169,20 +299,39 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    const searchBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(18)),
+      borderSide: BorderSide(color: Color(0x52ffffff)),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading('جست‌وجو'),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        _CatalogHeader(
+          title: 'جست‌وجو',
+          subtitle: 'جست‌وجو در فهرست موسیقی',
+          colors: const [Color(0xff0c516b), Color(0xff087582)],
           child: TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
+            cursorColor: Colors.white,
+            style: text.bodyLarge?.copyWith(color: Colors.white),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIconColor: Colors.white,
               hintText: 'نام آهنگ یا خواننده',
+              hintStyle: text.bodyLarge?.copyWith(
+                color: const Color(0xffeef3fb),
+              ),
+              fillColor: const Color(0x33061d2d),
+              border: searchBorder,
+              enabledBorder: searchBorder,
+              focusedBorder: searchBorder.copyWith(
+                borderSide: const BorderSide(color: Colors.white, width: 2),
+              ),
             ),
             onChanged: _changed,
           ),
         ),
+        const SizedBox(height: 12),
         Expanded(
           child: _typing
               ? const Center(child: CircularProgressIndicator())
@@ -246,15 +395,29 @@ class _TrackFeedState extends ConsumerState<TrackFeed> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return CustomScrollView(
       slivers: [
         if (widget.header != null) SliverToBoxAdapter(child: widget.header),
-        SliverList.builder(
-          itemCount: _tracks.length,
-          itemBuilder: (_, index) {
-            final track = _tracks[index];
-            return TrackTile(track, queue: _tracks);
-          },
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: ListTileTheme(
+            data: ListTileThemeData(
+              titleTextStyle: theme.textTheme.titleMedium,
+              subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              iconColor: theme.colorScheme.onSurfaceVariant,
+            ),
+            child: SliverList.builder(
+              itemCount: _tracks.length,
+              itemBuilder: (_, index) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                clipBehavior: Clip.antiAlias,
+                child: TrackTile(_tracks[index], queue: _tracks),
+              ),
+            ),
+          ),
         ),
         SliverToBoxAdapter(
           child: Padding(
