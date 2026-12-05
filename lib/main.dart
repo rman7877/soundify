@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsRole;
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,33 +171,158 @@ class _AppShellState extends ConsumerState<AppShell> {
         : _tabs.indexOf(widget.path);
     return Scaffold(
       body: SafeArea(bottom: false, child: widget.child),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const MiniPlayer(),
-          NavigationBar(
-            selectedIndex: index < 0 ? 0 : index,
-            onDestinationSelected: (i) => context.go(_tabs[i]),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'خانه',
-              ),
-              NavigationDestination(icon: Icon(Icons.search), label: 'جست‌وجو'),
-              NavigationDestination(
-                icon: Icon(Icons.library_music_outlined),
-                selectedIcon: Icon(Icons.library_music),
-                label: 'کتابخانه',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'پروفایل',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const MiniPlayer(),
+              const SizedBox(height: 8),
+              _ShellNavigation(
+                selectedIndex: index < 0 ? 0 : index,
+                onSelected: (i) => context.go(_tabs[i]),
               ),
             ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShellNavigation extends StatelessWidget {
+  const _ShellNavigation({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  static const _destinations = [
+    (label: 'خانه', icon: Icons.home_outlined, activeIcon: Icons.home),
+    (label: 'جست‌وجو', icon: Icons.search, activeIcon: Icons.search),
+    (
+      label: 'کتابخانه',
+      icon: Icons.library_music_outlined,
+      activeIcon: Icons.library_music,
+    ),
+    (label: 'پروفایل', icon: Icons.person_outline, activeIcon: Icons.person),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final navigationTheme = NavigationBarTheme.of(context);
+
+    return Material(
+      color: navigationTheme.backgroundColor ?? colors.surfaceContainerLow,
+      elevation: 3,
+      surfaceTintColor: Colors.transparent,
+      shape: StadiumBorder(side: BorderSide(color: colors.outlineVariant)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          role: SemanticsRole.tabBar,
+          child: Row(
+            children: [
+              for (final (index, destination) in _destinations.indexed)
+                Expanded(
+                  child: _destination(
+                    context,
+                    index,
+                    destination.label,
+                    index == selectedIndex
+                        ? destination.activeIcon
+                        : destination.icon,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _destination(
+    BuildContext context,
+    int index,
+    String label,
+    IconData icon,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final selected = index == selectedIndex;
+    final foreground = selected
+        ? colors.onSecondaryContainer
+        : colors.onSurfaceVariant;
+    final indicator = NavigationBarTheme.of(context).indicatorColor;
+
+    return MergeSemantics(
+      child: Semantics(
+        role: SemanticsRole.tab,
+        selected: selected,
+        button: true,
+        enabled: true,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Tooltip(
+              message: label,
+              excludeFromSemantics: true,
+              child: Material(
+                color: selected
+                    ? indicator ?? colors.secondaryContainer
+                    : Colors.transparent,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => onSelected(index),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 7,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icon, size: 24, color: foreground),
+                        const SizedBox(height: 2),
+                        MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.3,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: foreground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (!kIsWeb)
+              Semantics(
+                label: MaterialLocalizations.of(
+                  context,
+                ).tabLabel(tabIndex: index + 1, tabCount: _destinations.length),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -30,7 +30,7 @@ class MiniPlayer extends ConsumerWidget {
         final track = playback.current;
         if (track == null) return const SizedBox.shrink();
         return Card(
-          margin: const EdgeInsets.fromLTRB(10, 4, 10, 0),
+          margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: ListTile(
             dense: true,
