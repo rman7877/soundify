@@ -67,15 +67,21 @@ class PageHeading extends StatelessWidget {
 }
 
 class Cover extends StatelessWidget {
-  const Cover(this.url, {super.key, this.size = 56});
+  const Cover(
+    this.url, {
+    super.key,
+    this.size = 56,
+    this.placeholderIcon = Icons.music_note,
+  });
   final String? url;
   final double size;
+  final IconData placeholderIcon;
 
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.music_note, size: size * .35)),
+      child: Center(child: Icon(placeholderIcon, size: size * .35)),
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(size > 100 ? 24 : 10),
@@ -108,16 +114,19 @@ class StatusPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 34, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 10),
-          Text(message, textAlign: TextAlign.center),
-          if (action != null) ...[const SizedBox(height: 8), action!],
-        ],
+    child: SingleChildScrollView(
+      primary: false,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 34, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 10),
+            Text(message, textAlign: TextAlign.center),
+            if (action != null) ...[const SizedBox(height: 8), action!],
+          ],
+        ),
       ),
     ),
   );
