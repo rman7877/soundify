@@ -453,6 +453,28 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool _busy = false;
 
+  Future<void> _signOut() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('خروج از حساب'),
+        content: const Text('از حساب کاربری خارج می‌شوید؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('خروج'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(ref.read(sessionProvider.notifier).signOut);
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -604,9 +626,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     foregroundColor: theme.colorScheme.error,
                     minimumSize: const Size(0, 48),
                   ),
-                  onPressed: _busy
-                      ? null
-                      : () => _run(ref.read(sessionProvider.notifier).signOut),
+                  onPressed: _busy ? null : _signOut,
                   icon: const Icon(Icons.logout),
                   label: const Text('خروج از حساب'),
                 ),
