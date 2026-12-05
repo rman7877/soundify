@@ -127,15 +127,21 @@ final featuredProvider = FutureProvider(
   (ref) => ref.watch(repositoryProvider).tracks(featured: true),
 );
 
-// Category chips: artists from the first page of all tracks
-// (the server has no genre field, so artist is used as the category).
+// Category chips: the server has no genre field, so artists are used.
+// Featured artists come first, then artists from a bigger page of all tracks
+// (the default page of 20 usually has only one artist).
 final artistsProvider = FutureProvider((ref) async {
-  final page = await ref.watch(repositoryProvider).tracks();
-  return page.tracks
-      .map((track) => track.artist)
-      .where((artist) => artist.isNotEmpty)
-      .toSet()
-      .toList();
+  final repository = ref.watch(repositoryProvider);
+  final pages = await Future.wait([
+    repository.tracks(featured: true),
+    repository.tracks(pageSize: 50),
+  ]);
+  return {
+    for (final page in pages)
+      for (final track in page.tracks)
+        if (track.artist.isNotEmpty && track.artist != 'Unknown Artist')
+          track.artist,
+  }.toList();
 });
 
 final profileProvider = FutureProvider.autoDispose((ref) async {

@@ -53,6 +53,7 @@ class SoundifyRepository {
     bool featured = false,
     String? artist,
     int page = 1,
+    int? pageSize,
   }) async => TrackPage.fromJson(
     await _get(
       featured ? '/tracks/featured' : '/tracks',
@@ -60,6 +61,7 @@ class SoundifyRepository {
         'page': page,
         if (query.isNotEmpty) 'q': query,
         'artist': ?artist,
+        'page_size': ?pageSize,
       },
     ),
   );
