@@ -9,6 +9,12 @@ void showMessage(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
+/// Writes a number with Persian digits, e.g. 12 -> ۱۲.
+String faNumber(int number) => number.toString().replaceAllMapped(
+  RegExp('[0-9]'),
+  (match) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(match[0]!)],
+);
+
 String clock(Duration duration) {
   final seconds = duration.inSeconds % 60;
   return '${duration.inMinutes}:${seconds.toString().padLeft(2, '0')}';

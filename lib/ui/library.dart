@@ -104,7 +104,7 @@ class LibraryPage extends ConsumerWidget {
                                       ),
                                       title: Text(playlist.name),
                                       subtitle: Text(
-                                        '${playlist.trackCount} آهنگ',
+                                        '${faNumber(playlist.trackCount)} آهنگ',
                                       ),
                                       trailing: const Icon(Icons.chevron_left),
                                       onTap: () => context.push(
@@ -249,7 +249,9 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
       children: [
         _SectionHeader(
           title: playlist?.name ?? 'پلی‌لیست',
-          subtitle: playlist == null ? null : '${playlist.trackCount} آهنگ',
+          subtitle: playlist == null
+              ? null
+              : '${faNumber(playlist.trackCount)} آهنگ',
           colors: _libraryGradient,
           leading: BackButton(
             color: Colors.white,

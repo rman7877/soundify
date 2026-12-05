@@ -682,7 +682,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       : () => _perform(_sendCode),
                   child: Text(
                     _remaining > 0
-                        ? 'ارسال دوباره تا $_remaining ثانیه'
+                        ? 'ارسال دوباره تا ${faNumber(_remaining)} ثانیه'
                         : 'ارسال دوبارهٔ کد',
                   ),
                 ),
