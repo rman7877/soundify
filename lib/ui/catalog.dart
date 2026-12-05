@@ -55,7 +55,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     }
                     final textScaler = MediaQuery.textScalerOf(context);
                     return SizedBox(
-                      height: 164 + textScaler.scale(22) + textScaler.scale(18),
+                      height:
+                          164 +
+                          textScaler.scale(22) +
+                          textScaler.scale(18) +
+                          textScaler.scale(18),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -250,6 +254,18 @@ class _FeaturedCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                // album and duration, like the normal track rows
+                Text(
+                  [
+                    if (track.album.isNotEmpty) track.album,
+                    clock(track.duration),
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
