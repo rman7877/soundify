@@ -717,7 +717,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       onPressed: _busy
                           ? null
                           : () => context.push('/login/otp'),
-                      child: const Text('کد یک‌بار مصرف'),
+                      child: const Text('تأیید ایمیل'),
                     ),
                     TextButton(
                       onPressed: _busy
