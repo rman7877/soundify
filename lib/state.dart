@@ -45,8 +45,11 @@ class Session extends Notifier<SessionState> {
   }
 
   Future<void> _restore() async {
+    // Keep the splash logo on screen for a moment, even if storage is fast.
+    final splashDelay = Future<void>.delayed(const Duration(milliseconds: 800));
     try {
       final completed = await _preferences.getBool(_onboarded) ?? false;
+      await splashDelay;
       if (!ref.mounted) return;
       if (!completed) {
         state = (phase: SessionPhase.onboarding, biometric: false);
